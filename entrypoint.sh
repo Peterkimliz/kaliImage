@@ -1,17 +1,25 @@
 #!/bin/bash
 set -e
 
-# Generate SSH host keys at runtime
+# SSH host keys and authorized key
 ssh-keygen -A
-
-# Install the public key from the env var
 mkdir -p /home/kali/.ssh
 echo "$SSH_PUBLIC_KEY" > /home/kali/.ssh/authorized_keys
 chown -R kali:kali /home/kali/.ssh
 chmod 700 /home/kali/.ssh
 chmod 600 /home/kali/.ssh/authorized_keys
 
-# Dummy listener so Koyeb's health check on port 8000 passes
-python3 -m http.server 8000 --directory /tmp >/dev/null 2>&1 &
+# Health-check listener for Koyeb (serves only "ok")
+mkdir -p /srv/health
+echo "ok" > /srv/health/index.html
+python3 -m http.server 8000 --directory /srv/health >/dev/null 2>&1 &
+
+# Tailscale in userspace mode (no TUN device or privileges needed)
+mkdir -p /var/lib/tailscale
+tailscaled --tun=userspace-networking \
+  --state=/var/lib/tailscale/tailscaled.state >/var/log/tailscaled.log 2>&1 &
+sleep 3
+tailscale up --authkey="$TS_AUTHKEY" --hostname=kali-koyeb \
+  || echo "tailscale up failed, check TS_AUTHKEY"
 
 exec /usr/sbin/sshd -D -e
