@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      openssh-server sudo ca-certificates curl git nmap && \
+      openssh-server sudo ca-certificates curl git nmap python3 && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir -p /run/sshd && \
     useradd -m -s /bin/bash kali && \
@@ -18,5 +18,5 @@ RUN apt-get update && \
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-EXPOSE 22
+EXPOSE 22 8000
 CMD ["/entrypoint.sh"]
