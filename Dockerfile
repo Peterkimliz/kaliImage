@@ -14,8 +14,11 @@ RUN apt-get update && \
     sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && \
     sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && \
     sed -i 's/^#\?PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config
-
-RUN curl -fsSL https://tailscale.com/install.sh | sh
+    
+RUN curl -fsSL https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz -o /tmp/ts.tgz && \
+    tar -xzf /tmp/ts.tgz -C /tmp && \
+    cp /tmp/tailscale_1.106.6_amd64/tailscale /tmp/tailscale_1.106.6_amd64/tailscaled /usr/local/bin/ && \
+    rm -rf /tmp/ts.tgz /tmp/tailscale_1.106.6_amd64
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
