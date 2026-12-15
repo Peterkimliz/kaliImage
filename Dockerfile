@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      openssh-server sudo ca-certificates curl git nmap python3 && \
+      openssh-server sudo ca-certificates curl gnupg git nmap python3 netcat-openbsd && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir -p /run/sshd && \
     useradd -m -s /bin/bash kali && \
@@ -14,6 +14,8 @@ RUN apt-get update && \
     sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && \
     sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && \
     sed -i 's/^#\?PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config
+
+RUN curl -fsSL https://tailscale.com/install.sh | sh
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
